@@ -560,10 +560,15 @@ form.addEventListener('submit', (event) => {
 });
 
 // Dictée : le micro est enregistré dans le navigateur puis transcrit par Whisper (service speech, sur ce serveur)
+// Deux façons de dicter avec le même bouton : clic court = on clique pour commencer et on re-clique pour finir ;
+// appui long = on maintient pendant qu'on parle et on relâche pour lancer la transcription (talkie-walkie)
 const MAX_RECORDING_SECONDS = 300;
+const HOLD_THRESHOLD_MS = 400;
 const DICTATION_LANGUAGES = { fr: 'français', en: 'anglais' };
 let recorder = null;
 let recordingTimer = null;
+let recordingStartedAt = 0;
+let micHeld = false; // le bouton est enfoncé depuis le début de l'enregistrement
 let dictationLanguage = 'fr';
 try { if (localStorage.getItem('jin.dictationLanguage') in DICTATION_LANGUAGES) dictationLanguage = localStorage.getItem('jin.dictationLanguage'); } catch {}
 
@@ -615,14 +620,16 @@ async function startRecording() {
     recorder.start();
     micButton.setAttribute('aria-pressed', 'true');
     micButton.setAttribute('aria-label', 'Terminer la dictée');
-    const started = Date.now();
+    recordingStartedAt = Date.now();
     const tick = () => {
-        const seconds = Math.floor((Date.now() - started) / 1000);
-        micMessage(`🔴 Enregistrement… ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} — re-clique sur le micro pour terminer`);
+        const elapsed = Date.now() - recordingStartedAt;
+        const seconds = Math.floor(elapsed / 1000);
+        const hint = micHeld && elapsed >= HOLD_THRESHOLD_MS ? 'relâche pour terminer' : 're-clique sur le micro pour terminer';
+        micMessage(`🔴 Enregistrement… ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} — ${hint}`);
         if (seconds >= MAX_RECORDING_SECONDS) recorder?.stop();
     };
     tick();
-    recordingTimer = setInterval(tick, 500);
+    recordingTimer = setInterval(tick, 250);
 }
 
 async function transcribe(blob) {
@@ -665,7 +672,29 @@ if (navigator.mediaDevices?.getUserMedia && window.MediaRecorder) {
         try { localStorage.setItem('jin.dictationLanguage', dictationLanguage); } catch {}
         renderDictationLanguage();
     });
-    micButton.addEventListener('click', () => {
+    micButton.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0) return;
+        event.preventDefault(); // garde le focus (et le curseur) dans le champ de texte
+        if (recorder) {
+            recorder.stop();
+            return;
+        }
+        micHeld = true;
+        micButton.setPointerCapture(event.pointerId);
+        startRecording();
+    });
+    const release = () => {
+        if (!micHeld) return;
+        micHeld = false;
+        // relâché après un appui long : on termine ; après un clic court : on continue jusqu'au prochain clic
+        if (recorder?.state === 'recording' && Date.now() - recordingStartedAt >= HOLD_THRESHOLD_MS) recorder.stop();
+    };
+    micButton.addEventListener('pointerup', release);
+    micButton.addEventListener('pointercancel', release);
+    micButton.addEventListener('contextmenu', (event) => event.preventDefault()); // appui long sur mobile
+    // clavier (Entrée / Espace) : bascule classique
+    micButton.addEventListener('click', (event) => {
+        if (event.detail !== 0) return; // clic souris / tactile, déjà géré par les évènements pointer
         if (recorder) recorder.stop();
         else startRecording();
     });

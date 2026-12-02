@@ -99,7 +99,7 @@
                 <button type="button" id="mic-language" class="ghost mic-language" title="Langue de la dictée (cliquer pour changer)" aria-label="Langue de la dictée : français" hidden>FR</button>
             </div>
             <textarea id="prompt" rows="1" placeholder="Pose ta question…" title="Entrée pour envoyer, Maj+Entrée pour aller à la ligne" {{ models is empty ? 'disabled' }}></textarea>
-            <button type="button" id="mic" class="ghost icon mic" aria-pressed="false" aria-label="Dicter" title="Dicter au lieu d'écrire (cliquer pour commencer, re-cliquer pour terminer)" hidden>
+            <button type="button" id="mic" class="ghost icon mic" aria-pressed="false" aria-label="Dicter" title="Dicter au lieu d'écrire : maintenir appuyé pendant qu'on parle, ou cliquer pour commencer puis re-cliquer pour terminer" hidden>
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8"/></svg>
             </button>
             <button type="submit" id="send" {{ models is empty ? 'disabled' }}>Envoyer</button>

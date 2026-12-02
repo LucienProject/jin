@@ -454,7 +454,7 @@ button.stop:hover:not(:disabled) { background: var(--danger); filter: brightness
 .composer .image-format { flex: none; min-height: 44px; }
 .composer.image-mode-on :is(.attach, .web-search) { display: none; }
 .composer .web-search { width: 44px; padding: 0; flex: none; color: var(--muted); background: transparent; border-color: var(--border); }
-.composer .mic { width: 44px; padding: 0; flex: none; color: var(--muted); background: transparent; border-color: var(--border); }
+.composer .mic { width: 44px; padding: 0; flex: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; color: var(--muted); background: transparent; border-color: var(--border); }
 .composer .mic[aria-pressed="true"] { color: #fff; background: var(--danger); border-color: var(--danger); animation: mic-pulse 1.4s ease-in-out infinite; }
 .composer .mic.busy { color: var(--accent); border-color: var(--accent); cursor: progress; }
 .composer .mic.busy svg { animation: mic-blink 1s ease-in-out infinite; }
