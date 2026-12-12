@@ -14,7 +14,11 @@ services:
     image: cloudflare/cloudflared:latest
     network_mode: host
     restart: unless-stopped
-    command: tunnel --no-autoupdate --url http://localhost:8080
+    # Tunnel nommé : le hostname public (→ http://localhost:8080) se règle dans le tableau de bord Cloudflare.
+    # http2 (TCP 443) plutôt que QUIC (UDP), souvent bridé sur les réseaux mobiles.
+    command: tunnel --no-autoupdate --protocol http2 run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?token du tunnel Cloudflare manquant dans .env}
     depends_on:
       - caddy
     profiles: ["public"]

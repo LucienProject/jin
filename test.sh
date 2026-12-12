@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Usage : ./test.sh [URL] [MODELE]
-# Sans URL, teste le proxy local. Ex : ./test.sh https://xxx.trycloudflare.com gemma4:12b
+# Sans URL, teste le proxy local. Ex : ./test.sh https://api.jin-robot.casa gemma4:12b
 set -euo pipefail
 cd "$(dirname "$0")"
 source .env

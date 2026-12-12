@@ -7,10 +7,11 @@ Ollama (hôte, :11434) → Caddy (auth Bearer, :8080) → Cloudflare Tunnel (HTT
 ```bash
 docker compose up -d                     # proxy local seulement (http://localhost:8080)
 docker compose --profile public up -d    # + tunnel public
-./tunnel-url.sh                          # URL publique (change à chaque redémarrage du tunnel)
 ./test.sh [URL] [MODELE]                 # vérifie auth + chat
 docker compose --profile public down     # tout arrêter
 ```
+
+URL publique fixe : `https://api.jin-robot.casa` (tunnel Cloudflare nommé, token dans `.env` : `TUNNEL_TOKEN`). Le hostname public pointe vers `http://localhost:8080` et se règle dans le tableau de bord Cloudflare (Tunnels → jin → Published applications).
 
 ## Interface de chat (Symfony, dossier `web/`)
 
@@ -40,6 +41,6 @@ Le token est dans `.env` (`API_TOKEN`). Après l'avoir changé : `docker compose
 
 ```python
 from openai import OpenAI
-client = OpenAI(base_url="https://xxx.trycloudflare.com/v1", api_key="<API_TOKEN>")
+client = OpenAI(base_url="https://api.jin-robot.casa/v1", api_key="<API_TOKEN>")
 client.chat.completions.create(model="gemma4:12b", messages=[{"role": "user", "content": "Salut"}])
 ```
