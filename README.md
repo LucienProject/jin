@@ -44,3 +44,24 @@ from openai import OpenAI
 client = OpenAI(base_url="https://api.jin-robot.casa/v1", api_key="<API_TOKEN>")
 client.chat.completions.create(model="gemma4:12b", messages=[{"role": "user", "content": "Salut"}])
 ```
+
+### Embeddings
+
+Servis par Ollama sur la même API (`/v1/embeddings` compatible OpenAI, ou `/api/embed`), rien à démarrer en plus.
+
+| Modèle | Taille | Dimensions | Usage |
+|---|---|---|---|
+| `bge-m3` | ≈ 1,2 Go | 1024 | multilingue (français), bon choix par défaut |
+| `qwen3-embedding` | ≈ 4,7 Go (8B) | 4096 | multilingue, plus précis, plus lent |
+| `nomic-embed-text` | 274 Mo | 768 | anglais ; préfixer `search_query: ` / `search_document: ` |
+
+```python
+client.embeddings.create(model="bge-m3", input=["Bonjour", "Salut"])
+```
+
+```bash
+curl https://api.jin-robot.casa/api/embed -H "Authorization: Bearer $API_TOKEN" \
+  -d '{"model":"bge-m3","input":"Bonjour"}'
+```
+
+Ne pas mélanger les modèles : des vecteurs produits par deux modèles différents ne sont pas comparables.
