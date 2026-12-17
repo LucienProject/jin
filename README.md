@@ -13,6 +13,8 @@ docker compose --profile public down     # tout arrêter
 
 URL publique fixe : `https://api.jin-robot.casa` (tunnel Cloudflare nommé, token dans `.env` : `TUNNEL_TOKEN`). Le hostname public pointe vers `http://localhost:8080` et se règle dans le tableau de bord Cloudflare (Tunnels → jin → Published applications).
 
+Coupure réseau (5G) : le tunnel a un healthcheck (`cloudflared tunnel ready`) et passe « unhealthy » après ~2 min sans connexion. Le conteneur `tunnel-watchdog` le redémarre alors dès que Cloudflare redevient joignable (`docker logs jin-tunnel-watchdog-1` pour voir les redémarrages).
+
 ## Interface de chat (Symfony, dossier `web/`)
 
 http://localhost:8000 : choix du modèle, conversation avec réponses en streaming (Markdown, réflexion des modèles qui raisonnent).

@@ -16,11 +16,44 @@ services:
     restart: unless-stopped
     # Tunnel nommé : le hostname public (→ http://localhost:8080) se règle dans le tableau de bord Cloudflare.
     # http2 (TCP 443) plutôt que QUIC (UDP), souvent bridé sur les réseaux mobiles.
-    command: tunnel --no-autoupdate --protocol http2 run
+    # IPv4 seulement : le réseau 5G n'a pas d'IPv6. Métriques sur un port fixe pour le healthcheck.
+    command: tunnel --no-autoupdate --protocol http2 --edge-ip-version 4 --metrics 127.0.0.1:20241 run
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:?token du tunnel Cloudflare manquant dans .env}
+    # « unhealthy » après ~2 min sans aucune connexion vers Cloudflare.
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:20241", "ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 4
+      start_period: 30s
     depends_on:
       - caddy
+    profiles: ["public"]
+
+  # Docker ne redémarre pas un conteneur « unhealthy » : ce chien de garde le fait,
+  # mais seulement quand Internet répond (sinon redémarrer ne servirait à rien).
+  # Un tunnel arrêté à la main (docker stop) n'est pas relancé.
+  tunnel-watchdog:
+    image: docker:cli
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    command:
+      - sh
+      - -c
+      - |
+        while sleep 30; do
+          id=$$(docker ps -q --filter label=com.docker.compose.project=jin \
+            --filter label=com.docker.compose.service=cloudflared --filter health=unhealthy)
+          [ -n "$$id" ] || continue
+          nc -z -w 5 region1.v2.argotunnel.com 7844 || continue
+          echo "$$(date -u +%FT%TZ) tunnel sans connexion, Internet OK : redémarrage"
+          docker restart "$$id"
+        done
+    depends_on:
+      - cloudflared
     profiles: ["public"]
 
   # Interface de chat Symfony protégée par mot de passe (./set-password.sh), sur http://localhost:8000
